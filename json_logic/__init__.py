@@ -100,6 +100,8 @@ def merge(*args):
 
 def get_var(data, var_name, not_found=None):
     """Gets variable value from data dictionary."""
+    if var_name is None or var_name == '':
+        return data
     try:
         for key in str(var_name).split('.'):
             try:
@@ -141,6 +143,21 @@ def missing_some(data, min_required, args):
     return ret
 
 
+def some(data, rule):
+    """Implements the 'some' operator for checking array items."""
+    return any(jsonLogic(rule, item) for item in data)
+
+
+def all_(data, rule):
+    """Implements the 'all' operator for checking array items."""
+    return all(jsonLogic(rule, item) for item in data)
+
+
+def none(data, rule):
+    """Implements the 'none' operator for checking array items."""
+    return not any(jsonLogic(rule, item) for item in data)
+
+
 operations = {
     "==": soft_equals,
     "===": hard_equals,
@@ -177,7 +194,7 @@ def jsonLogic(tests, data=None):
     if tests is None or not isinstance(tests, dict):
         return tests
 
-    data = data or {}
+    data = {} if data is None else data
 
     operator = list(tests.keys())[0]
     values = tests[operator]
@@ -186,6 +203,14 @@ def jsonLogic(tests, data=None):
     # {"var": ["x"]}
     if not isinstance(values, list) and not isinstance(values, tuple):
         values = [values]
+
+    if operator in ('some', 'all', 'none'):
+        array = jsonLogic(values[0], data) if values else []
+        rule = values[1] if len(values) > 1 else None
+        if not isinstance(array, (list, tuple)) or not array:
+            return operator == 'none'
+        func = {'some': some, 'all': all_, 'none': none}[operator]
+        return func(array, rule)
 
     # Recursion!
     values = [jsonLogic(val, data) for val in values]
