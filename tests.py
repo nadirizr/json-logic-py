@@ -166,6 +166,141 @@ class JSONLogicTest(unittest.TestCase):
             "We require first name, last name, and one phone number."
         )
 
+    def test_some(self):
+        """
+        Takes an array and a rule. Returns true if the rule is true for at
+        least one item in the array.
+        """
+        pies = {
+            "pies": [
+                {"filling": "apple"},
+                {"filling": "pumpkin"}
+            ]
+        }
+        self.assertTrue(jsonLogic(
+            {"some": [
+                {"var": "pies"},
+                {"==": [{"var": "filling"}, "apple"]}
+            ]},
+            pies
+        ))
+        self.assertFalse(jsonLogic(
+            {"some": [
+                {"var": "pies"},
+                {"==": [{"var": "filling"}, "cherry"]}
+            ]},
+            pies
+        ))
+        self.assertFalse(jsonLogic(
+            {"some": [
+                [],
+                {"==": [{"var": "filling"}, "apple"]}
+            ]},
+            pies
+        ))
+        self.assertTrue(jsonLogic(
+            {"some": [
+                [1, 2, 3],
+                {"==": [{"var": ""}, 2]}
+            ]}
+        ))
+        self.assertFalse(jsonLogic(
+            {"some": [
+                [0, False],
+                {"var": ""}
+            ]}
+        ))
+
+    def test_all(self):
+        """
+        Takes an array and a rule. Returns true if the rule is true for every
+        item in the array.
+        """
+        pies = {
+            "pies": [
+                {"filling": "apple"},
+                {"filling": "pumpkin"}
+            ]
+        }
+        self.assertTrue(jsonLogic(
+            {"all": [
+                {"var": "pies"},
+                {"!=": [{"var": "filling"}, "cherry"]}
+            ]},
+            pies
+        ))
+        self.assertFalse(jsonLogic(
+            {"all": [
+                {"var": "pies"},
+                {"==": [{"var": "filling"}, "apple"]}
+            ]},
+            pies
+        ))
+        self.assertFalse(jsonLogic(
+            {"all": [
+                [],
+                {"==": [{"var": "filling"}, "apple"]}
+            ]},
+            pies
+        ))
+        self.assertTrue(jsonLogic(
+            {"all": [
+                [1, 2, 3],
+                {">": [{"var": ""}, 0]}
+            ]}
+        ))
+        self.assertFalse(jsonLogic(
+            {"all": [
+                [1, 2, 3],
+                {">": [{"var": ""}, 1]}
+            ]}
+        ))
+
+    def test_none(self):
+        """
+        Takes an array and a rule. Returns true if the rule is false for every
+        item in the array.
+        """
+        pies = {
+            "pies": [
+                {"filling": "apple"},
+                {"filling": "pumpkin"}
+            ]
+        }
+        self.assertFalse(jsonLogic(
+            {"none": [
+                {"var": "pies"},
+                {"==": [{"var": "filling"}, "apple"]}
+            ]},
+            pies
+        ))
+        self.assertTrue(jsonLogic(
+            {"none": [
+                {"var": "pies"},
+                {"==": [{"var": "filling"}, "cherry"]}
+            ]},
+            pies
+        ))
+        self.assertTrue(jsonLogic(
+            {"none": [
+                [],
+                {"==": [{"var": "filling"}, "apple"]}
+            ]},
+            pies
+        ))
+        self.assertTrue(jsonLogic(
+            {"none": [
+                [0, False],
+                {"var": ""}
+            ]}
+        ))
+        self.assertFalse(jsonLogic(
+            {"none": [
+                [1, 2, 3],
+                {"==": [{"var": ""}, 2]}
+            ]}
+        ))
+
     def test_if(self):
         """
         The if statement typically takes 3 arguments: a condition (if),
